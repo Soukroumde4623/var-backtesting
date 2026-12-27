@@ -12,10 +12,6 @@ from varbt.backtests import (
     traffic_light,
 )
 
-# ---------------------------------------------------------------------------
-# Kupiec
-# ---------------------------------------------------------------------------
-
 
 def test_kupiec_matches_hand_computation():
     # 10 exceptions in 500 days against a 1% VaR, written out in full.
@@ -48,11 +44,6 @@ def test_kupiec_size_is_close_to_five_percent():
     pvalues = [kupiec(rng.random(1000) < 0.01, 0.01).pvalue for _ in range(4000)]
 
     assert np.mean(np.array(pvalues) < 0.05) == pytest.approx(0.05, abs=0.015)
-
-
-# ---------------------------------------------------------------------------
-# Christoffersen
-# ---------------------------------------------------------------------------
 
 
 def test_independence_equals_g_test_on_transition_table():
@@ -104,11 +95,6 @@ def test_conditional_coverage_adds_both_statistics():
     )
 
 
-# ---------------------------------------------------------------------------
-# Basel traffic light
-# ---------------------------------------------------------------------------
-
-
 @pytest.mark.parametrize(
     "exceptions, cumulative, zone",
     [
@@ -130,11 +116,6 @@ def test_plus_factors_cover_the_yellow_zone():
     yellow = [k for k in range(15) if traffic_light(k) == "yellow"]
 
     assert yellow == sorted(PLUS_FACTOR)
-
-
-# ---------------------------------------------------------------------------
-# Expected Shortfall test
-# ---------------------------------------------------------------------------
 
 
 def test_es_test_moments_match_simulation():

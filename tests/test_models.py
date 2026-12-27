@@ -37,10 +37,6 @@ def simulate_garch(p: Garch, n: int, seed: int) -> np.ndarray:
 
 TRUE = Garch(omega=2e-6, alpha=0.08, beta=0.90, nu=6.0)
 
-# ---------------------------------------------------------------------------
-# Closed forms
-# ---------------------------------------------------------------------------
-
 
 def test_normal_var_es_known_values():
     var, es = normal_var_es(0.01)
@@ -96,11 +92,6 @@ def test_historical_var_and_es_on_a_known_window():
     assert f.es[0.05].iloc[0] == pytest.approx(np.mean(np.arange(96, 101) / 100))
 
 
-# ---------------------------------------------------------------------------
-# GARCH
-# ---------------------------------------------------------------------------
-
-
 def test_garch_variance_matches_loop():
     r = np.random.default_rng(2).normal(0, 0.01, 50)
     s = garch_variance(r, TRUE, 1e-4)
@@ -138,11 +129,6 @@ def test_historical_coverage_on_iid_data():
     hits = r.loc[f.var.index] < -f.var[0.025]
 
     assert hits.mean() == pytest.approx(0.025, abs=0.003)
-
-
-# ---------------------------------------------------------------------------
-# No look-ahead
-# ---------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("model", ["hs", "normal", "ewma", "garch", "fhs"])
