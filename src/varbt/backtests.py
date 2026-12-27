@@ -1,11 +1,4 @@
-"""Backtests of VaR and ES forecasts.
-
-- Kupiec (1995): is the number of exceptions compatible with the VaR level?
-- Christoffersen (1998): do exceptions arrive independently, or in clusters?
-- Basel traffic light (1996): the supervisory zone given the exceptions of the last 250 days.
-- Du and Escanciano (2017): is the size of the losses beyond VaR right, which is what an
-  ES forecast claims to measure?
-"""
+"""Kupiec, Christoffersen, Basel traffic light and Du-Escanciano ES backtests."""
 
 from __future__ import annotations
 
@@ -101,13 +94,7 @@ def traffic_light(exceptions: int, days: int = 250, alpha: float = 0.01) -> str:
 
 
 def es_test(pit: np.ndarray, alpha: float) -> Test:
-    """Unconditional ES backtest of Du and Escanciano (2017).
-
-    H_t = (alpha - u_t) / alpha when u_t <= alpha, else 0, where u_t is the PIT. If the
-    forecast distribution is right, H has mean alpha / 2 and variance
-    alpha * (1/3 - alpha/4). A positive statistic means losses beyond VaR are larger
-    than forecast.
-    """
+    """Du and Escanciano (2017). Positive statistic: tail losses are underestimated."""
 
     u = np.asarray(pit, dtype=float)
     h = np.where(u <= alpha, (alpha - u) / alpha, 0.0)

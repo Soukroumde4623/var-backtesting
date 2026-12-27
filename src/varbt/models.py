@@ -1,14 +1,4 @@
-"""One-day Value at Risk and Expected Shortfall forecasts.
-
-Conventions used everywhere in the package:
-
-- `returns` are daily log returns.
-- VaR and ES are positive numbers, expressed as losses. Day t is an exception when
-  r_t < -VaR_t.
-- The forecast for day t only uses returns up to day t - 1.
-- `pit` is the forecast distribution evaluated at the realised return, F_t(r_t). The
-  Expected Shortfall test needs it.
-"""
+"""One-day VaR and ES forecasts, as positive losses, using returns up to t - 1."""
 
 from __future__ import annotations
 
@@ -37,11 +27,6 @@ class Forecast:
         return Forecast(
             self.var.loc[start:end], self.es.loc[start:end], self.pit.loc[start:end]
         )
-
-
-# ---------------------------------------------------------------------------
-# Distributions
-# ---------------------------------------------------------------------------
 
 
 def normal_var_es(alpha: float) -> tuple[float, float]:
@@ -80,11 +65,6 @@ def _parametric(
         pd.DataFrame(es, index=index),
         pd.Series(stats.norm.cdf(r / sigma), index=index),
     )
-
-
-# ---------------------------------------------------------------------------
-# Historical simulation and simple volatility models
-# ---------------------------------------------------------------------------
 
 
 def _empirical(
@@ -155,11 +135,6 @@ def ewma(
     return _parametric(returns, np.sqrt(variance), burn_in, levels)
 
 
-# ---------------------------------------------------------------------------
-# GARCH(1,1) with Student t innovations
-# ---------------------------------------------------------------------------
-
-
 @dataclass
 class Garch:
     omega: float
@@ -225,13 +200,7 @@ def filtered_and_garch(
     refit: int = 20,
     levels: Sequence[float] = LEVELS,
 ) -> tuple[Forecast, Forecast, pd.DataFrame]:
-    """GARCH-t forecasts and filtered historical simulation, from the same fits.
-
-    Every `refit` days the model is estimated on the last `window` returns. Between two
-    fits the parameters are frozen but the variance keeps updating with each new return.
-    Filtered historical simulation scales the empirical quantile of the standardised
-    residuals of the window by the forecast volatility (Barone-Adesi et al., 1999).
-    """
+    """GARCH-t and filtered historical simulation, refitted every `refit` days."""
 
     r = returns.to_numpy()
     n = len(r)
