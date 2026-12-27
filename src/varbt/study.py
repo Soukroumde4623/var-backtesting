@@ -151,12 +151,12 @@ def plot(returns: pd.Series, fc: dict[str, models.Forecast], path: Path) -> None
     bottom.legend(loc="upper left", frameon=False, ncol=4)
 
     buffer = io.BytesIO()
-    fig.savefig(buffer, dpi=150)
+    fig.savefig(buffer, dpi=100)
     plt.close(fig)
 
-    # A 32-colour palette looks the same and makes the file five times smaller.
+    # A 24-colour palette looks the same and keeps the file small.
     image = Image.open(buffer).convert("RGB")
-    image.quantize(colors=32, method=Image.Quantize.MEDIANCUT).save(path, optimize=True)
+    image.quantize(colors=24, method=Image.Quantize.MEDIANCUT).save(path, optimize=True)
 
 
 def main(argv: list[str] | None = None) -> None:
